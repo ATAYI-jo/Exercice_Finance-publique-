@@ -1,6 +1,56 @@
 (() => {
-  const roles = { consumer: 'La consommatrice', producer: 'Le producteur', state: 'Les pouvoirs publics', prof: 'Le professeur' };
+  const roles = { consumer:'La consommatrice', producer:'Le producteur', state:'Les pouvoirs publics', prof:'Le professeur' };
   const clean = text => text.replace(/\s+/g,' ').trim();
+  let active;
+  function stop() {
+    if (!active) return;
+    const {audio, finish} = active;
+    active = null;
+    audio.onended = audio.onerror = null;
+    audio.pause();
+    finish();
+  }
+  function listen(button, clips, present, container) {
+    const stopping = active?.button === button;
+    stop();
+    if (stopping) return;
+    const original = button.textContent;
+    const audio = new Audio();
+    const session = {button, audio, finish() {
+      button.textContent = original;
+      container.classList.remove('speaking');
+    }};
+    active = session;
+    button.textContent = 'Arrêter la lecture';
+    container.classList.add('speaking');
+    let step = 0;
+    function failure() {
+      if (active !== session) return;
+      stop();
+      button.textContent = 'Réessayer la lecture';
+    }
+    function play() {
+      if (active !== session) return;
+      if (step === clips.length) { stop(); return; }
+      const clip = clips[step++];
+      present(clip);
+      audio.src = 'cours/audio/'+clip.file+'.mp3';
+      audio.play().catch(failure);
+    }
+    audio.onerror = failure;
+    audio.onended = play;
+    play();
+  }
+  window.addEventListener('pagehide',stop);
+  document.addEventListener('toggle',event => {
+    if (event.target.tagName === 'DETAILS' && !event.target.open && active && event.target.contains(active.button)) stop();
+  },true);
+  function paint(container, clip) {
+    container.querySelector('.dialogue-actor').innerHTML = avatar(clip.role);
+    container.querySelector('strong').textContent = roles[clip.role];
+    container.querySelector('.dialogue-bubble p').textContent = clip.text;
+  }
+  const stage = '<div class="dialogue-stage"><div class="dialogue-actor" aria-hidden="true"></div><div class="dialogue-bubble" aria-live="polite"><strong></strong><p></p></div></div>';
   dialoguesDuCours.forEach((parts, chapter) => {
     const host = document.querySelector('#scene-'+(chapter+1)) || document.querySelector('#chapitre-'+(chapter+1));
     if (!host) return;
@@ -9,25 +59,23 @@
     const panel = document.createElement('div');
     panel.className = 'chapter-dialogue';
     panel.id = 'dialogue-'+(chapter+1);
-    panel.innerHTML = '<label>Explication par les personnages<select></select></label><div class="dialogue-stage"><div class="dialogue-actor" aria-hidden="true"></div><div class="dialogue-bubble" aria-live="polite"><strong></strong><p></p></div></div><div class="dialogue-actions"><button type="button" class="back">Précédent</button><button type="button" class="forward"></button></div>';
+    panel.innerHTML = '<label>Explication par les personnages<select></select></label>'+stage+'<div class="dialogue-actions"><button type="button" class="back">Précédent</button><button type="button" class="forward"></button><button type="button" class="hear">Écouter le dialogue</button></div>';
     host.firstElementChild.after(panel);
     const select = panel.querySelector('select');
-    const actor = panel.querySelector('.dialogue-actor');
     const back = panel.querySelector('.back');
     const forward = panel.querySelector('.forward');
+    const hear = panel.querySelector('.hear');
     let position = 0;
+    const scenes = parts.map(([,speaker,question,answer],i) =>
+      [[speaker,question,'q'],['prof',answer,'r']].map(([role,text,suffix],turn) =>
+        ({role,text,file:[chapter+1,i+1,suffix].join('-'),position:i*2+turn})));
     function show(next) {
       position = Math.min(Math.max(0,next),parts.length*2-1);
       const index = Math.floor(position/2);
-      const [,speaker,question,answer] = parts[index];
-      const replying = position % 2 === 1;
-      const role = replying ? 'prof' : speaker;
       select.selectedIndex = index;
-      actor.innerHTML = avatar(role);
-      panel.querySelector('strong').textContent = roles[role];
-      panel.querySelector('.dialogue-bubble p').textContent = replying ? answer : question;
+      paint(panel,scenes[index][position%2]);
       back.disabled = position === 0;
-      forward.textContent = !replying ? 'Voir l’explication' : index < parts.length-1 ? 'Partie suivante' : 'Revoir le chapitre';
+      forward.textContent = position%2 === 0 ? 'Voir l’explication' : index < parts.length-1 ? 'Partie suivante' : 'Revoir le chapitre';
     }
     parts.forEach(([title],index) => {
       const option = document.createElement('option');
@@ -36,21 +84,51 @@
       const heading = headings.find(h => !h.dataset.dialogue && clean(h.textContent)===clean(title));
       if (!heading) return;
       heading.dataset.dialogue = String(index+1);
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'dialogue-link';
-      button.textContent = 'Voir le dialogue';
-      button.setAttribute('aria-label','Voir le dialogue sur « '+clean(title)+' »');
-      button.addEventListener('click',() => {
-        show(index*2);
-        select.focus({preventScroll:true});
-        panel.scrollIntoView({block:'start'});
-      });
-      heading.after(button);
+      const inline = document.createElement('div');
+      inline.className = 'inline-dialogue';
+      inline.innerHTML = stage+'<div class="dialogue-actions"><button type="button" class="inline-listen">Écouter le dialogue</button><button type="button" class="inline-read">Lire la réponse</button></div>';
+      const clips = scenes[index];
+      const read = inline.querySelector('.inline-read');
+      const audio = inline.querySelector('.inline-listen');
+      let turn = 0;
+      function display(clip) {
+        turn = clip === clips[0] ? 0 : 1;
+        paint(inline,clip);
+        read.textContent = turn === 0 ? 'Lire la réponse' : 'Relire la question';
+      }
+      display(clips[0]);
+      audio.onclick = () => listen(audio,clips,display,inline);
+      read.onclick = () => {stop(); display(clips[1-turn]);};
+      heading.after(inline);
     });
-    select.addEventListener('change',() => show(select.selectedIndex*2));
-    back.addEventListener('click',() => show(position-1));
-    forward.addEventListener('click',() => show(position === parts.length*2-1 ? 0 : position+1));
+    select.onchange = () => {stop(); show(select.selectedIndex*2);};
+    back.onclick = () => {stop(); show(position-1);};
+    forward.onclick = () => {stop(); show(position === parts.length*2-1 ? 0 : position+1);};
+    hear.onclick = () => listen(hear,scenes[Math.floor(position/2)],clip=>show(clip.position),panel);
     show(0);
   });
+  const image = document.querySelector('img[src$="/image7.png"]');
+  if (!image) return;
+  const graph = document.createElement('span');
+  graph.className = 'parking-overlay';
+  image.before(graph);
+  graph.append(image);
+  graph.insertAdjacentHTML('beforeend','<svg aria-hidden="true" viewBox="0 0 1023 423"><path class="marker quantity" d="M588 286V55"/><path class="marker gross" d="M588 176H55"/><path class="marker net" d="M588 176V213H55"/><circle class="marker gross" cx="588" cy="176" r="10"/><circle class="marker net" cx="588" cy="213" r="10"/></svg>');
+  const guide=document.createElement('div');
+  guide.className='inline-dialogue parking-guide';
+  guide.innerHTML=stage+'<div class="dialogue-actions"><button type="button" class="hear">Écouter le graphique</button><button type="button" class="step">Étape suivante</button></div>';
+  graph.parentElement.after(guide);
+  const captions=['Pars du chiffre 6 sur l’axe horizontal. La droite rouge est verticale : il y a six places à louer.','Remonte jusqu’au croisement avec la demande verte. À cette hauteur, le client paie 12 € par place.','Descends de 4 € sur la même verticale. Le vendeur garde 8 € par place. Pour six places, la ville reçoit 24 €.'];
+  const clips=captions.map((text,i)=>({text,role:'prof',file:'parking-'+(i+1),step:i}));
+  let current=0;
+  const hear=guide.querySelector('.hear'), next=guide.querySelector('.step');
+  function mark(clip) {
+    current=clip.step;
+    graph.dataset.step=String(current);
+    paint(guide,clip);
+    next.textContent=current===2?'Revoir les étapes':'Étape suivante';
+  }
+  hear.onclick=()=>listen(hear,clips,mark,guide);
+  next.onclick=()=>{stop();mark(clips[(current+1)%3]);};
+  mark(clips[0]);
 })();
