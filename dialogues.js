@@ -34,7 +34,7 @@
       if (step === clips.length) { stop(); return; }
       const clip = clips[step++];
       present(clip);
-      audio.src = 'cours/audio/'+clip.file+'.mp3';
+      audio.src = 'cours/audio/'+clip.file+'.mp3?voix=fr2';
       audio.play().catch(failure);
     }
     audio.onerror = failure;
@@ -118,7 +118,7 @@
   guide.className='inline-dialogue parking-guide';
   guide.innerHTML=stage+'<div class="dialogue-actions"><button type="button" class="hear">Écouter le graphique</button><button type="button" class="step">Étape suivante</button></div>';
   graph.parentElement.after(guide);
-  const captions=['Pars du chiffre 6 sur l’axe horizontal. La droite rouge est verticale : il y a six places à louer.','Remonte jusqu’au croisement avec la demande verte. À cette hauteur, le client paie 12 € par place.','Descends de 4 € sur la même verticale. Le vendeur garde 8 € par place. Pour six places, la ville reçoit 24 €.'];
+  const captions=["Regarde la droite rouge. Combien de places peut-on louer ? Six. Suis cette droite vers le haut : la quantité reste la même.", "Là, où les deux droites se croisent, que paie le client ? Douze euros. Et le vendeur, combien garde-t-il ?", "Huit euros. Regarde : on descend de quatre euros, sans changer de quantité. Ces quatre euros vont à la ville. Pour six places, ça fait vingt-quatre euros."];
   const clips=captions.map((text,i)=>({text,role:'prof',file:'parking-'+(i+1),step:i}));
   let current=0;
   const hear=guide.querySelector('.hear'), next=guide.querySelector('.step');

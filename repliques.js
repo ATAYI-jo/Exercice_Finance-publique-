@@ -84,7 +84,7 @@ const dialoguesDuCours = [
       "A. Faible réaction des achats",
       "producer",
       "Le cours dit que je vends encore 90 unités. D’où vient ce chiffre ?",
-      "C’est l’hypothèse de faible réaction des achats. Sur les 90 ventes restantes, la hausse rapporte 90 € de plus. Les 10 ventes perdues rapportaient 20 €. Le gain net est de 70 €."
+      "Le cours suppose qu’il reste quatre-vingt-dix ventes. Sur chacune, la ville gagne un euro de plus. Cela fait quatre-vingt-dix euros de recettes supplémentaires. Et les dix ventes disparues ? Elles rapportaient vingt euros. Au total, le gain est donc de soixante-dix euros."
     ],
     [
       "B. Forte réaction des achats",
@@ -128,7 +128,7 @@ const dialoguesDuCours = [
       "3.1  Qui verse la taxe et qui la supporte ?",
       "producer",
       "Je verse 4 € à la ville pour chaque place. Est-ce forcément moi qui les supporte ?",
-      "Compare les prix avant et après. Avec six places fixes, le client paie toujours 12 € et tu conserves 8 € au lieu de 12 €. Ici, tu supportes les 4 €. La formule 12 − 8 mesure la taxe ; la comparaison avec le prix initial identifie la charge."
+      "Reprenons le parking. Avant la taxe, tu gardais douze euros par place. Et maintenant ? Le client paie toujours douze euros, mais toi, tu n’en gardes que huit. Qui perd les quatre euros ? Toi, le vendeur. Voilà comment on repère la charge économique."
     ],
     [
       "3.2  Que change l’élasticité ?",

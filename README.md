@@ -20,3 +20,7 @@
 ## Questions clés à l'issue de la séance :
 * Qu'est-ce que l'incidence fiscale ? 
 * Comment les élasticités de l'offre et de la demande déterminent-elles la répartition de la charge fiscale et la perte sèche ?
+
+## Narration française
+
+Les voix des personnages sont synthétisées localement avec Piper. Les répliques utilisent les modèles français [Tom](https://huggingface.co/rhasspy/piper-voices/blob/main/fr/fr_FR/tom/medium/MODEL_CARD) et [SIWIS](https://huggingface.co/rhasspy/piper-voices/blob/main/fr/fr_FR/siwis/medium/MODEL_CARD). Le corpus français [SIWIS](https://datashare.is.ed.ac.uk/handle/10283/2353) est diffusé sous [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
