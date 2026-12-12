@@ -1,5 +1,14 @@
-# Exercice_Finance-publique
-# Séance de finances publiques – Incidence fiscale et perte sèche
+# Finances publiques
+
+[Lire le cours intégral](cours.html) · [Ouvrir les exercices et le simulateur](index.html)
+
+- [Chapitre 1 : Pourquoi les finances publiques sont-elles au cœur de l’action publique ?](cours.html#chapitre-1)
+- [Chapitre 2 — La fiscalité : objectifs, instruments et structure](cours.html#chapitre-2)
+- [Chapitre 3 — Taxer, c’est arbitrer](cours.html#chapitre-3)
+- [Chapitre 4 — Les grands instruments fiscaux dans l’économie réelle](cours.html#chapitre-4)
+- [Chapitre 5 — Les dépenses publiques et la politique budgétaire](cours.html#chapitre-5)
+
+## Séance de finances publiques – Incidence fiscale et perte sèche
 
 **Objectif :** Étudier l'incidence fiscale et la perte sèche à travers une activité interactive pour comprendre qui supporte réellement la charge d'un impôt, l'influence des élasticités de l'offre et de la demande, et la perte d'efficacité économique.
 
