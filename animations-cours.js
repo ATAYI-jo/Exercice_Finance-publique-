@@ -1,3 +1,4 @@
+(() => {
 const byId = id => document.getElementById(id);
 const fmt = new Intl.NumberFormat('fr-FR', {maximumFractionDigits: 2});
 function receipts() {
@@ -44,3 +45,5 @@ for (const id of ['capacite','redevable','taxe']) byId(id).addEventListener('inp
 axes();
 receipts();
 parking();
+
+})();
